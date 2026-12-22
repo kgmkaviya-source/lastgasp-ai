@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LastGasp AI</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <meta name="theme-color" content="#090d16">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #090d16; color: #f8fafc; margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; box-sizing: border-box; }
+        .card { background: #1e293b; padding: 30px 22px; border-radius: 26px; border: 1px solid #334155; width: 100%; max-width: 390px; box-shadow: 0 12px 35px rgba(0,0,0,0.6); }
+        .radar-ring { width: 110px; height: 110px; border-radius: 50%; margin: 10px auto 16px; display: flex; align-items: center; justify-content: center; border: 3px solid #38bdf8; box-shadow: 0 0 25px rgba(56, 189, 248, 0.35); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(0.95); } 50% { transform: scale(1.05); } 100% { transform: scale(0.95); } }
+        h1 { font-size: 22px; color: #f8fafc; margin: 0 0 4px; }
+        p.sub { font-size: 13px; color: #94a3b8; margin: 0; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+        .stat-card { background: #0f172a; padding: 12px; border-radius: 14px; border: 1px solid #334155; }
+        .stat-label { font-size: 11px; color: #94a3b8; display: block; margin-bottom: 4px; }
+        .stat-val { font-size: 16px; font-weight: bold; color: #34d399; }
+        .gps-box { background: #0f172a; padding: 12px; border-radius: 14px; font-size: 12px; color: #38bdf8; margin-top: 10px; border: 1px solid #1e3a8a; line-height: 1.5; }
+        .gps-box a { color: #22c55e; font-weight: bold; text-decoration: none; display: inline-block; margin-top: 4px; }
+        .alert-banner { display: none; background: #dc2626; color: #fff; padding: 14px; border-radius: 14px; margin-top: 14px; font-weight: bold; font-size: 13px; animation: blink 0.7s infinite; }
+        @keyframes blink { 50% { opacity: 0.5; } }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.88); z-index: 999; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+        .modal-box { background: #1e293b; border: 2px solid #f59e0b; border-radius: 18px; padding: 22px; max-width: 360px; text-align: center; }
+        .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
+        .modal-btns button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; }
+    </style>
+</head>
+<body onclick="unlockAudio()">
+
+    <div class="modal-overlay" id="lowBatModal">
+        <div class="modal-box">
+            <h2 style="color:#facc15; margin:0 0 8px; font-size:18px;">🪫 சார்ஜ் 5%-ஆக குறைந்துவிட்டது!</h2>
+            <p style="font-size:14px; color:#e2e8f0; line-height:1.5;">உங்கள் போன் சுவிட்ச் ஆஃப் ஆகும் நிலையில் உள்ளது. பாதுகாப்பிற்காக <strong>Location (GPS)-ஐ Enable</strong> செய்யவா?</p>
+            <div class="modal-btns">
+                <button style="background:#22c55e; color:#000;" onclick="chooseLocation(true)">Enable</button>
+                <button style="background:#475569; color:#fff;" onclick="chooseLocation(false)">Disable</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="radar-ring">
+            <img src="/icon-192.png" width="84" height="84" style="border-radius:50%;">
+        </div>
+        <h1>LastGasp AI</h1>
+        <p class="sub">Zero-Button Autonomous Protection</p>
+
+        <div class="info-grid">
+            <div class="stat-card">
+                <span class="stat-label">🔋 Phone Charge</span>
+                <span class="stat-val" id="batDisplay">Checking...</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">📡 15m Nearby Apps</span>
+                <span class="stat-val" id="nearbyDisplay" style="color:#38bdf8;">0</span>
+            </div>
+        </div>
+
+        <div class="gps-box" id="gpsDisplay">⏳ துல்லியமான Satellite GPS இணைக்கப்படுகிறது...</div>
+        <div class="alert-banner" id="nearbyAlert"></div>
+
+        <video id="cam" autoplay playsinline muted style="display:none;"></video>
+        <canvas id="snap" style="display:none;"></canvas>
+    </div>
+
+    <script>
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+
+        let deviceId = localStorage.getItem('lastgasp_id');
+        if (!deviceId) {
+            deviceId = "User_" + Math.floor(10000 + Math.random() * 90000);
+            localStorage.setItem('lastgasp_id', deviceId);
+        }
+
+        let lat = null, lon = null, bat = 100, audioCtx = null, lastAlertId = null, prompted5 = false;
+
+        function unlockAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playSiren() {
+            try {
+                unlockAudio();
+                if (navigator.vibrate) navigator.vibrate([600, 200, 600, 200, 600]);
+                const osc = audioCtx.createOscillator();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+                osc.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.9);
+            } catch (e) {}
+        }
+
+        async function initBatteryMonitor() {
+            if ('getBattery' in navigator) {
+                try {
+                    const battery = await navigator.getBattery();
+                    const updateBatUI = () => {
+                        bat = Math.round(battery.level * 100);
+                        const batEl = document.getElementById('batDisplay');
+                        batEl.innerText = `${bat}% ${battery.charging ? '⚡' : ''}`;
+                        batEl.style.color = (bat <= 15) ? '#ef4444' : '#34d399';
+
+                        if (bat <= 5 && !prompted5) {
+                            prompted5 = true;
+                            playSiren();
+                            document.getElementById('lowBatModal').style.display = 'flex';
+                            captureLastGaspEvidence();
+                        }
+                    };
+                    updateBatUI();
+                    battery.addEventListener('levelchange', updateBatUI);
+                    battery.addEventListener('chargingchange', updateBatUI);
+                } catch (e) {
+                    document.getElementById('batDisplay').innerText = "Active";
+                }
+            } else {
+                document.getElementById('batDisplay').innerText = "Protected";
+            }
+        }
+
+        function startHighAccuracyGPS() {
+            if (!('geolocation' in navigator)) {
+                document.getElementById('gpsDisplay').innerText = "⚠️ இந்த பிரவுசரில் GPS ஆதரவு இல்லை.";
+                return;
+            }
+
+            navigator.geolocation.watchPosition(
+                (pos) => {
+                    lat = pos.coords.latitude;
+                    lon = pos.coords.longitude;
+                    const acc = Math.round(pos.coords.accuracy);
+                    document.getElementById('gpsDisplay').innerHTML = 
+                        `📍 Exact GPS: <b>${lat.toFixed(6)}, ${lon.toFixed(6)}</b> (±${acc}m)<br>` +
+                        `<a target="_blank" href="https://google.com{lat},${lon}">🗺️ Google Maps-ல் துல்லியமான இடத்தைச் சரிபார்</a>`;
+                    syncToServer();
+                },
+                (err) => {
+                    document.getElementById('gpsDisplay').innerHTML = 
+                        "⚠️ <b>Location (GPS) ஆஃப் ஆக உள்ளது!</b><br>போனின் மேலே உள்ள Location ஐகானை ஆன் செய்து Allow கொடுக்கவும்.";
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        function chooseLocation(enable) {
+            document.getElementById('lowBatModal').style.display = 'none';
+            if (enable) {
+                captureLastGaspEvidence();
+                startHighAccuracyGPS();
+            }
+        }
+
+        async function captureLastGaspEvidence() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                const v = document.getElementById('cam');
+                v.srcObject = stream;
+                await new Promise(r => setTimeout(r, 600));
+                const c = document.getElementById('snap');
+                c.width = 320;
+                c.height = 240;
+                c.getContext('2d').drawImage(v, 0, 0, 320, 240);
+                const photo = c.toDataURL('image/jpeg', 0.7);
+                stream.getTracks().forEach(t => t.stop());
+
+                await fetch('/api/sync', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ device_id: deviceId, lat, lon, battery: bat, photo })
+                });
+            } catch (e) {}
+        }
+
+        async function syncToServer() {
+            try {
+                const res = await fetch('/api/sync', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ device_id: deviceId, lat, lon, battery: bat })
+                });
+                const data = await res.json();
+                document.getElementById('nearbyDisplay').innerText = data.nearby_count;
+
+Use code with caution.
+if (data.alert && data.alert.target === deviceId && data.alert.id !== lastAlertId) {
+lastAlertId = data.alert.id;
+const box = document.getElementById('nearbyAlert');
+box.style.display = 'block';
+box.innerText = data.alert.msg;
+playSiren();
+}
+} catch (e) {}
+}
+window.onload = () => {
+initBatteryMonitor();
+startHighAccuracyGPS();
+setInterval(syncToServer, 3000);
+};
+
+
+
+
