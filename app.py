@@ -38,6 +38,23 @@ ICON_512 = make_png(512)
 users_db = {}
 call_tracker = {}
 active_alert = None
+import requests
+
+# உங்கள் Green-API விவரங்களை இங்கே போடவும்
+ID_INSTANCE = "710722864487"
+API_TOKEN = "346255aaad5941a5bbe4c99b1acd1c3cf467e4897e25492b9b"
+
+
+def send_whatsapp(phone, message):
+    clean_phone = str(phone).replace("+", "").replace(" ", "")
+    if len(clean_phone) == 10:
+        clean_phone = "91" + clean_phone
+
+    url = (
+        f"https://green-api.com{ID_INSTANCE}/sendMessage/{API_TOKEN}"
+    )
+    payload = {"chatId": f"{clean_phone}@c.us", "message": message}
+    return requests.post(url, json=payload).json()
 
 def calc_distance(lat1, lon1, lat2, lon2):
     R = 6371000
