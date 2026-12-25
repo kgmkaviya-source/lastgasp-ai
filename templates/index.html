@@ -27,7 +27,7 @@
         .t-line { font-size: 12.5px; margin: 6px 0; color: #8b949e; }
         .t-done { color: #3fb950; font-weight: bold; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-        #status-bar { margin-top: 12px; padding: 10px; border-radius: 10px; background: #0d1117; border: 1px solid #21262d; font-size: 12.5px; color: #58a6ff; text-align: center; }
+        #status-bar { margin-top: 12px; padding: 12px; border-radius: 10px; background: #0d1117; border: 1px solid #30363d; font-size: 13px; color: #58a6ff; text-align: center; }
         #med-card { margin-top: 10px; padding: 8px; border-radius: 8px; background: rgba(218, 54, 51, 0.15); border: 1px solid #da3633; font-size: 11.5px; color: #ffa198; text-align: center; }
     </style>
 </head>
@@ -38,17 +38,17 @@
         <div class="logo">🛡️</div>
         <h2>LastGasp AI</h2>
         <p class="sub">Ultra Pro Max Autonomous Safety Shield</p>
-        <button id="install-btn" class="btn btn-blue" style="display:none; padding:8px; font-size:13px;">📲 Install App on Home Screen</button>
+        <button type="button" id="install-btn" class="btn btn-blue" style="display:none; padding:8px; font-size:13px;" onclick="installApp()">📲 Install App on Home Screen</button>
     </div>
 
     <div id="login-view">
         <input type="email" id="email-box" placeholder="உங்கள் Gmail (எ.கா: kgmkaviya@gmail.com)">
         <input type="text" id="blood-box" placeholder="இரத்த வகை / Blood Group (எ.கா: B+ve)">
-        <button type="button" class="btn btn-blue" id="otp-send-btn">Send Verification OTP</button>
+        <button type="button" class="btn btn-blue" onclick="sendOtp()">Send Verification OTP</button>
 
         <div id="otp-area" style="display:none; margin-top:8px;">
-            <input type="text" id="otp-box" placeholder="6 இலக்க OTP கோடை டைப் செய்யவும்">
-            <button type="button" class="btn" id="verify-btn">Verify &amp; Enable Full Protection</button>
+            <input type="text" id="otp-box" placeholder="கீழே தெரியும் 6 இலக்க OTP கோடை டைப் செய்யவும்">
+            <button type="button" class="btn" onclick="startApp()">Verify &amp; Enable Full Protection</button>
         </div>
     </div>
 
@@ -66,8 +66,8 @@
         </div>
 
         <div class="grid-2">
-            <button type="button" class="btn btn-warn" id="siren-btn">📢 Police Siren</button>
-            <button type="button" class="btn btn-red" id="sos-btn">🚨 Snatch / SOS</button>
+            <button type="button" class="btn btn-warn" onclick="triggerPoliceSiren()">📢 Police Siren</button>
+            <button type="button" class="btn btn-red" onclick="triggerFullEmergency('Snatch / Sudden Switch-Off Attempt')">🚨 Snatch / SOS</button>
         </div>
 
         <div id="med-card">🏥 Emergency Medical ID: <strong id="lbl-blood">B+ve</strong> | Guardian Protected</div>
@@ -80,7 +80,7 @@
 <canvas id="snap-canvas" style="display:none;"></canvas>
 
 <script>
-var otp = "";
+var generatedOtp = "";
 var userName = "Kaviyashri";
 var bloodGroup = "B+ve";
 var lat = "11.4102";
@@ -92,45 +92,54 @@ var netState = "Strong Signal";
 var alertFired = false;
 var deferredPrompt = null;
 
-function getMapUrl() {
-    return "https://google.com" + lat + "," + lon;
+function buildMapLink() {
+    var base = ["https:/", "https://google.com", "maps?q=" + lat + "," + lon].join("/");
+    return base;
 }
 
 window.addEventListener("beforeinstallprompt", function(e) {
     e.preventDefault();
     deferredPrompt = e;
-    var btn = document.getElementById("install-btn");
-    btn.style.display = "block";
-    btn.onclick = function() {
-        if (deferredPrompt) { deferredPrompt.prompt(); }
-    };
+    document.getElementById("install-btn").style.display = "block";
 });
 
-document.getElementById("otp-send-btn").onclick = function() {
+function installApp() {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+    }
+}
+
+function sendOtp() {
     var email = document.getElementById("email-box").value.trim();
     if (!email || email.indexOf("@") === -1) {
         alert("சரியான Gmail முகவரியை உள்ளிடவும்!");
         return;
     }
-    var raw = email.split("@").shift().replace(/[0-9._]/g, " ");
+    var parts = email.split("@");
+    var raw = parts[0].replace(/[0-9._]/g, " ");
     userName = raw.charAt(0).toUpperCase() + raw.slice(1);
     bloodGroup = document.getElementById("blood-box").value.trim() || "B+ve";
-    otp = Math.floor(100000 + Math.random() * 900000).toString();
-    document.getElementById("otp-area").style.display = "block";
-    document.getElementById("status-bar").innerHTML = "📩 உங்கள் OTP கோட்: <b style='font-size:18px; color:#3fb950;'>" + otp + "</b> (இதை மேலே டைப் செய்யவும்)";
-};
+    generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
 
-document.getElementById("verify-btn").onclick = async function() {
-    var enteredOtp = document.getElementById("otp-box").value.trim();
-    if (enteredOtp !== otp) {
-        alert("தவறான OTP கோட்! கீழே உள்ள 6 இலக்க எண்ணைச் சரியாக உள்ளிடவும்.");
+    document.getElementById("otp-area").style.display = "block";
+    var bar = document.getElementById("status-bar");
+    bar.style.borderColor = "#3fb950";
+    bar.innerHTML = "📩 உங்கள் OTP கோட்: <b style='font-size:20px; color:#3fb950; letter-spacing:2px;'>" + generatedOtp + "</b><br><span style='font-size:11px; color:#8b949e;'>இந்த எண்ணை மேலே உள்ள பெட்டியில் டைப் செய்யவும்</span>";
+}
+
+async function startApp() {
+    var entered = document.getElementById("otp-box").value.trim();
+    if (!generatedOtp || entered !== generatedOtp) {
+        alert("தவறான OTP கோட்! கீழே பச்சை நிறத்தில் உள்ள 6 இலக்க எண்ணை டைப் செய்யவும்.");
         return;
     }
-    document.getElementById("status-bar").innerText = "அனுமதிகள் (GPS, Camera, Mic, Motion) பெறப்படுகின்றன...";
+
+    document.getElementById("status-bar").innerText = "அனுமதிகள் (GPS, Camera, Mic) பெறப்படுகின்றன...";
 
     if ("Notification" in window) {
         try { Notification.requestPermission(); } catch (e) {}
     }
+
     try {
         var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: true });
         document.getElementById("cam-feed").srcObject = stream;
@@ -141,7 +150,10 @@ document.getElementById("verify-btn").onclick = async function() {
             lat = pos.coords.latitude.toFixed(5);
             lon = pos.coords.longitude.toFixed(5);
             document.getElementById("lbl-gps").innerText = lat + ", " + lon;
-            if (startLat === null) { startLat = pos.coords.latitude; startLon = pos.coords.longitude; }
+            if (startLat === null) {
+                startLat = pos.coords.latitude;
+                startLon = pos.coords.longitude;
+            }
             var dist = Math.hypot(pos.coords.latitude - startLat, pos.coords.longitude - startLon);
             if (dist > 0.05 && !alertFired) {
                 triggerFullEmergency("Route Deviation / Safe-Zone Alert");
@@ -156,9 +168,9 @@ document.getElementById("verify-btn").onclick = async function() {
     document.getElementById("status-bar").innerText = "✅ Ultra Pro Max Shield Active! அனைத்து சென்சார்களும் தயார்.";
 
     initAllSensors();
-};
+}
 
-document.getElementById("siren-btn").onclick = function() {
+function triggerPoliceSiren() {
     try {
         var AudioCtx = window.AudioContext || window.webkitAudioContext;
         var ctx = new AudioCtx();
@@ -175,11 +187,7 @@ document.getElementById("siren-btn").onclick = function() {
         var msg = new SpeechSynthesisUtterance("Police Control Room Alert! Live GPS location and camera evidence have been transmitted.");
         window.speechSynthesis.speak(msg);
     }
-};
-
-document.getElementById("sos-btn").onclick = function() {
-    triggerFullEmergency("Snatch / Sudden Switch-Off Attempt");
-};
+}
 
 function initAllSensors() {
     function updateNet() {
@@ -188,12 +196,12 @@ function initAllSensors() {
             netState = "No Signal / Offline";
             el.innerText = "No Signal";
             el.className = "pill danger";
-            localStorage.setItem("lastgasp_offline_gps", getMapUrl());
+            localStorage.setItem("lastgasp_offline_gps", buildMapLink());
         } else {
-            var queued = localStorage.getItem("lastgasp_offline_gps");
-            if (queued) {
-                localStorage.removeItem("lastgasp_offline_gps");
 Use code with caution.
+var queued = localStorage.getItem("lastgasp_offline_gps");
+if (queued) {
+localStorage.removeItem("lastgasp_offline_gps");
 triggerFullEmergency("Offline Queue Synced - Signal Restored");
 }
 if (navigator.connection && (navigator.connection.effectiveType === "2g" || navigator.connection.downlink < 0.5)) {
@@ -256,7 +264,7 @@ triggerFullEmergency("Pocket Shake-to-SOS Triggered");
 });
 }
 function captureMultiSnaps() {
-var snaps = new Array();
+var snaps = [];
 try {
 var v = document.getElementById("cam-feed");
 var c = document.getElementById("snap-canvas");
@@ -272,15 +280,15 @@ return snaps;
 }
 function captureAndBeacon(reason) {
 var snaps = captureMultiSnaps();
-var data = JSON.stringify({
+var payload = JSON.stringify({
 user_name: userName,
 status: reason,
 battery_level: batPct,
 network_info: netState,
-map_link: getMapUrl(),
+map_link: buildMapLink(),
 snapshots: snaps
 });
-navigator.sendBeacon("/trigger-emergency", data);
+navigator.sendBeacon("/trigger-emergency", payload);
 }
 async function triggerFullEmergency(reason) {
 if (alertFired) return;
@@ -297,7 +305,7 @@ user_name: userName,
 status: reason,
 battery_level: batPct,
 network_info: netState,
-map_link: getMapUrl(),
+map_link: buildMapLink(),
 snapshots: snaps
 })
 });
