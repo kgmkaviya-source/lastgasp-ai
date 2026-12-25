@@ -99,9 +99,7 @@ document.addEventListener("DOMContentLoaded", function() {
         var btn = document.getElementById("install-btn");
         btn.style.display = "block";
         btn.addEventListener("click", function() {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-            }
+            if (deferredPrompt) { deferredPrompt.prompt(); }
         });
     });
 
@@ -140,10 +138,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 lat = pos.coords.latitude.toFixed(5);
                 lon = pos.coords.longitude.toFixed(5);
                 document.getElementById("lbl-gps").innerText = lat + ", " + lon;
-                if (startLat === null) {
-                    startLat = pos.coords.latitude;
-                    startLon = pos.coords.longitude;
-                }
+                if (startLat === null) { startLat = pos.coords.latitude; startLon = pos.coords.longitude; }
                 var dist = Math.hypot(pos.coords.latitude - startLat, pos.coords.longitude - startLon);
                 if (dist > 0.05 && !alertFired) {
                     triggerFullEmergency("Route Deviation / Safe-Zone Alert");
@@ -185,9 +180,9 @@ document.addEventListener("DOMContentLoaded", function() {
 
     function initAllSensors() {
         function updateNet() {
+            var el = document.getElementById("lbl-net");
+            if (!navigator.onLine) {
 Use code with caution.
-var el = document.getElementById("lbl-net");
-if (!navigator.onLine) {
 netState = "No Signal / Offline";
 el.innerText = "No Signal";
 el.className = "pill danger";
@@ -258,7 +253,7 @@ triggerFullEmergency("Pocket Shake-to-SOS Triggered");
 });
 }
 function captureMultiSnaps() {
-var snaps = [];
+var snaps = new Array();
 try {
 var v = document.getElementById("cam-feed");
 var c = document.getElementById("snap-canvas");
