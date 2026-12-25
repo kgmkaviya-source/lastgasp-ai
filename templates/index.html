@@ -92,6 +92,10 @@ var netState = "Strong Signal";
 var alertFired = false;
 var deferredPrompt = null;
 
+function getMapUrl() {
+    return "https://google.com" + lat + "," + lon;
+}
+
 window.addEventListener("beforeinstallprompt", function(e) {
     e.preventDefault();
     deferredPrompt = e;
@@ -108,7 +112,7 @@ document.getElementById("otp-send-btn").onclick = function() {
         alert("சரியான Gmail முகவரியை உள்ளிடவும்!");
         return;
     }
-    var raw = email.split("@")[0].replace(/[0-9._]/g, " ");
+    var raw = email.split("@").shift().replace(/[0-9._]/g, " ");
     userName = raw.charAt(0).toUpperCase() + raw.slice(1);
     bloodGroup = document.getElementById("blood-box").value.trim() || "B+ve";
     otp = Math.floor(100000 + Math.random() * 900000).toString();
@@ -184,14 +188,14 @@ function initAllSensors() {
             netState = "No Signal / Offline";
             el.innerText = "No Signal";
             el.className = "pill danger";
-            localStorage.setItem("lastgasp_offline_gps", "https://google.com" + lat + "," + lon);
+            localStorage.setItem("lastgasp_offline_gps", getMapUrl());
         } else {
             var queued = localStorage.getItem("lastgasp_offline_gps");
             if (queued) {
                 localStorage.removeItem("lastgasp_offline_gps");
-                triggerFullEmergency("Offline Queue Synced - Signal Restored");
-            }
 Use code with caution.
+triggerFullEmergency("Offline Queue Synced - Signal Restored");
+}
 if (navigator.connection && (navigator.connection.effectiveType === "2g" || navigator.connection.downlink < 0.5)) {
 netState = "Hill Station / Weak Tower";
 el.innerText = "Weak Tower";
@@ -252,7 +256,7 @@ triggerFullEmergency("Pocket Shake-to-SOS Triggered");
 });
 }
 function captureMultiSnaps() {
-var snaps = [];
+var snaps = new Array();
 try {
 var v = document.getElementById("cam-feed");
 var c = document.getElementById("snap-canvas");
@@ -273,7 +277,7 @@ user_name: userName,
 status: reason,
 battery_level: batPct,
 network_info: netState,
-map_link: "google.com" + lat + "," + lon,
+map_link: getMapUrl(),
 snapshots: snaps
 });
 navigator.sendBeacon("/trigger-emergency", data);
@@ -293,7 +297,7 @@ user_name: userName,
 status: reason,
 battery_level: batPct,
 network_info: netState,
-map_link: "google.com" + lat + "," + lon,
+map_link: getMapUrl(),
 snapshots: snaps
 })
 });
