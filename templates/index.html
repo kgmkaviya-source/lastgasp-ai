@@ -80,119 +80,118 @@
 <canvas id="snap-canvas" style="display:none;"></canvas>
 
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-    var otp = "";
-    var userName = "Kaviyashri";
-    var bloodGroup = "B+ve";
-    var lat = "11.4102";
-    var lon = "76.6950";
-    var startLat = null;
-    var startLon = null;
-    var batPct = "85%";
-    var netState = "Strong Signal";
-    var alertFired = false;
-    var deferredPrompt = null;
+var otp = "";
+var userName = "Kaviyashri";
+var bloodGroup = "B+ve";
+var lat = "11.4102";
+var lon = "76.6950";
+var startLat = null;
+var startLon = null;
+var batPct = "85%";
+var netState = "Strong Signal";
+var alertFired = false;
+var deferredPrompt = null;
 
-    window.addEventListener("beforeinstallprompt", function(e) {
-        e.preventDefault();
-        deferredPrompt = e;
-        var btn = document.getElementById("install-btn");
-        btn.style.display = "block";
-        btn.addEventListener("click", function() {
-            if (deferredPrompt) { deferredPrompt.prompt(); }
+window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    var btn = document.getElementById("install-btn");
+    btn.style.display = "block";
+    btn.onclick = function() {
+        if (deferredPrompt) { deferredPrompt.prompt(); }
+    };
+});
+
+document.getElementById("otp-send-btn").onclick = function() {
+    var email = document.getElementById("email-box").value.trim();
+    if (!email || email.indexOf("@") === -1) {
+        alert("சரியான Gmail முகவரியை உள்ளிடவும்!");
+        return;
+    }
+    var raw = email.split("@")[0].replace(/[0-9._]/g, " ");
+    userName = raw.charAt(0).toUpperCase() + raw.slice(1);
+    bloodGroup = document.getElementById("blood-box").value.trim() || "B+ve";
+    otp = Math.floor(100000 + Math.random() * 900000).toString();
+    document.getElementById("otp-area").style.display = "block";
+    document.getElementById("status-bar").innerHTML = "📩 உங்கள் OTP கோட்: <b style='font-size:18px; color:#3fb950;'>" + otp + "</b> (இதை மேலே டைப் செய்யவும்)";
+};
+
+document.getElementById("verify-btn").onclick = async function() {
+    var enteredOtp = document.getElementById("otp-box").value.trim();
+    if (enteredOtp !== otp) {
+        alert("தவறான OTP கோட்! கீழே உள்ள 6 இலக்க எண்ணைச் சரியாக உள்ளிடவும்.");
+        return;
+    }
+    document.getElementById("status-bar").innerText = "அனுமதிகள் (GPS, Camera, Mic, Motion) பெறப்படுகின்றன...";
+
+    if ("Notification" in window) {
+        try { Notification.requestPermission(); } catch (e) {}
+    }
+    try {
+        var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: true });
+        document.getElementById("cam-feed").srcObject = stream;
+    } catch (e) {}
+
+    if ("geolocation" in navigator) {
+        navigator.geolocation.watchPosition(function(pos) {
+            lat = pos.coords.latitude.toFixed(5);
+            lon = pos.coords.longitude.toFixed(5);
+            document.getElementById("lbl-gps").innerText = lat + ", " + lon;
+            if (startLat === null) { startLat = pos.coords.latitude; startLon = pos.coords.longitude; }
+            var dist = Math.hypot(pos.coords.latitude - startLat, pos.coords.longitude - startLon);
+            if (dist > 0.05 && !alertFired) {
+                triggerFullEmergency("Route Deviation / Safe-Zone Alert");
+            }
         });
-    });
+    }
 
-    document.getElementById("otp-send-btn").addEventListener("click", function() {
-        var email = document.getElementById("email-box").value.trim();
-        if (!email || email.indexOf("@") === -1) {
-            alert("சரியான Gmail முகவரியை உள்ளிடவும்!");
-            return;
-        }
-        var raw = email.split("@")[0].replace(/[0-9._]/g, " ");
-        userName = raw.charAt(0).toUpperCase() + raw.slice(1);
-        bloodGroup = document.getElementById("blood-box").value.trim() || "B+ve";
-        otp = Math.floor(100000 + Math.random() * 900000).toString();
-        document.getElementById("otp-area").style.display = "block";
-        document.getElementById("status-bar").innerHTML = "📩 உங்கள் OTP கோட்: <b style='font-size:17px; color:#3fb950;'>" + otp + "</b> (இதை மேலே டைப் செய்யவும்)";
-    });
+    document.getElementById("login-view").style.display = "none";
+    document.getElementById("dash-view").style.display = "block";
+    document.getElementById("lbl-user").innerText = userName;
+    document.getElementById("lbl-blood").innerText = bloodGroup;
+    document.getElementById("status-bar").innerText = "✅ Ultra Pro Max Shield Active! அனைத்து சென்சார்களும் தயார்.";
 
-    document.getElementById("verify-btn").addEventListener("click", async function() {
-        var enteredOtp = document.getElementById("otp-box").value.trim();
-        if (enteredOtp !== otp) {
-            alert("தவறான OTP கோட்! கீழே உள்ள 6 இலக்க எண்ணைச் சரியாக உள்ளிடவும்.");
-            return;
-        }
-        document.getElementById("status-bar").innerText = "அனுமதிகள் (GPS, Camera, Mic, Motion) பெறப்படுகின்றன...";
+    initAllSensors();
+};
 
-        if ("Notification" in window) {
-            try { Notification.requestPermission(); } catch (e) {}
-        }
-        try {
-            var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: true });
-            document.getElementById("cam-feed").srcObject = stream;
-        } catch (e) {}
+document.getElementById("siren-btn").onclick = function() {
+    try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        var ctx = new AudioCtx();
+        var osc = ctx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(750, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(1200, ctx.currentTime + 0.5);
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(function() { osc.stop(); }, 3000);
+    } catch (e) {}
 
-        if ("geolocation" in navigator) {
-            navigator.geolocation.watchPosition(function(pos) {
-                lat = pos.coords.latitude.toFixed(5);
-                lon = pos.coords.longitude.toFixed(5);
-                document.getElementById("lbl-gps").innerText = lat + ", " + lon;
-                if (startLat === null) { startLat = pos.coords.latitude; startLon = pos.coords.longitude; }
-                var dist = Math.hypot(pos.coords.latitude - startLat, pos.coords.longitude - startLon);
-                if (dist > 0.05 && !alertFired) {
-                    triggerFullEmergency("Route Deviation / Safe-Zone Alert");
-                }
-            });
-        }
+    if ("speechSynthesis" in window) {
+        var msg = new SpeechSynthesisUtterance("Police Control Room Alert! Live GPS location and camera evidence have been transmitted.");
+        window.speechSynthesis.speak(msg);
+    }
+};
 
-        document.getElementById("login-view").style.display = "none";
-        document.getElementById("dash-view").style.display = "block";
-        document.getElementById("lbl-user").innerText = userName;
-        document.getElementById("lbl-blood").innerText = bloodGroup;
-        document.getElementById("status-bar").innerText = "✅ Ultra Pro Max Shield Active! அனைத்து சென்சார்களும் தயார்.";
+document.getElementById("sos-btn").onclick = function() {
+    triggerFullEmergency("Snatch / Sudden Switch-Off Attempt");
+};
 
-        initAllSensors();
-    });
-
-    document.getElementById("siren-btn").addEventListener("click", function() {
-        try {
-            var AudioCtx = window.AudioContext || window.webkitAudioContext;
-            var ctx = new AudioCtx();
-            var osc = ctx.createOscillator();
-            osc.type = "sawtooth";
-            osc.frequency.setValueAtTime(750, ctx.currentTime);
-            osc.frequency.linearRampToValueAtTime(1200, ctx.currentTime + 0.5);
-            osc.connect(ctx.destination);
-            osc.start();
-            setTimeout(function() { osc.stop(); }, 3000);
-        } catch (e) {}
-
-        if ("speechSynthesis" in window) {
-            var msg = new SpeechSynthesisUtterance("Police Control Room Alert! Live GPS location and camera evidence have been transmitted.");
-            window.speechSynthesis.speak(msg);
-        }
-    });
-
-    document.getElementById("sos-btn").addEventListener("click", function() {
-        triggerFullEmergency("Snatch / Sudden Switch-Off Attempt");
-    });
-
-    function initAllSensors() {
-        function updateNet() {
-            var el = document.getElementById("lbl-net");
-            if (!navigator.onLine) {
+function initAllSensors() {
+    function updateNet() {
+        var el = document.getElementById("lbl-net");
+        if (!navigator.onLine) {
+            netState = "No Signal / Offline";
+            el.innerText = "No Signal";
+            el.className = "pill danger";
+            localStorage.setItem("lastgasp_offline_gps", "https://google.com" + lat + "," + lon);
+        } else {
+            var queued = localStorage.getItem("lastgasp_offline_gps");
+            if (queued) {
+                localStorage.removeItem("lastgasp_offline_gps");
+                triggerFullEmergency("Offline Queue Synced - Signal Restored");
+            }
 Use code with caution.
-netState = "No Signal / Offline";
-el.innerText = "No Signal";
-el.className = "pill danger";
-localStorage.setItem("lastgasp_offline_gps", "google.com" + lat + "," + lon);
-} else {
-var queued = localStorage.getItem("lastgasp_offline_gps");
-if (queued) {
-localStorage.removeItem("lastgasp_offline_gps");
-triggerFullEmergency("Offline Queue Synced - Signal Restored");
-}
 if (navigator.connection && (navigator.connection.effectiveType === "2g" || navigator.connection.downlink < 0.5)) {
 netState = "Hill Station / Weak Tower";
 el.innerText = "Weak Tower";
@@ -253,7 +252,7 @@ triggerFullEmergency("Pocket Shake-to-SOS Triggered");
 });
 }
 function captureMultiSnaps() {
-var snaps = new Array();
+var snaps = [];
 try {
 var v = document.getElementById("cam-feed");
 var c = document.getElementById("snap-canvas");
@@ -303,4 +302,3 @@ document.getElementById("t-3").className = "t-line t-done";
 document.getElementById("t-3").innerText = "✅ Task 3: Multi-Photos, Location, Telegram & SMS Sent!";
 document.getElementById("status-bar").innerHTML = "🚨 " + reason + " - அனைத்து டாஸ்க்குகளும் வெற்றிகரமாக இயங்கின!";
 }
-});
