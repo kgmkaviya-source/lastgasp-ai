@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LastGasp AI — Evidence</title>
+    <meta name="theme-color" content="#ff4b4b">
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: radial-gradient(circle at top, #1b2230, #080a0f); color: #f0f6fc; margin: 0; padding: 16px; min-height: 100vh; }
+        .wrap { max-width: 620px; margin: 0 auto; }
+        .head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .logo { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #ff4b4b, #ff9100); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        h1 { font-size: 18px; margin: 0; }
+        .sub { font-size: 12px; color: #8b949e; margin: 2px 0 0; }
+        .card { background: rgba(22, 27, 34, 0.97); border: 1px solid #30363d; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+        .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #21262d; font-size: 13.5px; }
+        .row:last-child { border-bottom: none; }
+        .row span:first-child { color: #8b949e; }
+        .row strong { text-align: right; word-break: break-word; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; background: #da3633; }
+        .btn { display: block; text-align: center; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: bold; font-size: 14px; color: #fff; background: linear-gradient(90deg, #1f6feb, #388bfd); margin-top: 12px; }
+        .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: #8b949e; margin: 0 0 10px; }
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+        .gallery a { display: block; }
+        .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid #30363d; }
+        audio { width: 100%; margin-top: 8px; }
+        .audio-item { margin-bottom: 8px; font-size: 12px; color: #8b949e; }
+        .delivery { font-size: 12px; margin: 5px 0; color: #c9d1d9; }
+        .ok { color: #3fb950; font-weight: bold; }
+        .fail { color: #ff7b72; font-weight: bold; }
+        .empty { font-size: 12.5px; color: #8b949e; }
+        .foot { text-align: center; font-size: 11px; color: #6e7681; margin: 18px 0 6px; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="head">
+        <div class="logo">🛡️</div>
+        <div>
+            <h1>LastGasp AI — Evidence</h1>
+            <p class="sub">இந்த link-ல் நேரலை இடம், படங்கள், குரல் ஆதாரம் உள்ளது</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="row"><span>நிலை</span><span class="badge">{{ rec.reason }}</span></div>
+        <div class="row"><span>பயனர்</span><strong>{{ rec.user }}</strong></div>
+        <div class="row"><span>பேட்டரி</span><strong>{{ rec.battery }}</strong></div>
+        <div class="row"><span>சிக்னல்</span><strong>{{ rec.network }}</strong></div>
+        <div class="row"><span>இடம்</span><strong>{{ rec.location.label }}</strong></div>
+        <div class="row"><span>நேரம்</span><strong>{{ rec.created_display }}</strong></div>
+        {% if rec.location.map_link %}
+        <a class="btn" href="{{ rec.location.map_link }}" target="_blank" rel="noopener">🗺️ Google Maps-ல் திறக்க</a>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="section-title">📸 பட ஆதாரம் ({{ rec.photos|length }})</div>
+        {% if rec.photos %}
+        <div class="gallery">
+            {% for photo in rec.photos %}
+            <a href="/e/{{ rec.token }}/media/{{ photo.id }}" target="_blank" rel="noopener">
+                <img src="/e/{{ rec.token }}/media/{{ photo.id }}" alt="Evidence photo {{ loop.index }}">
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty">படங்கள் இல்லை — camera அனுமதி வழங்கப்படவில்லை.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="section-title">🎙️ குரல் ஆதாரம் ({{ rec.audio|length }})</div>
+        {% if rec.audio %}
+        {% for audio in rec.audio %}
+        <div class="audio-item">Voice note {{ loop.index }} · {{ audio.added }}
+            <audio controls preload="metadata" src="/e/{{ rec.token }}/media/{{ audio.id }}"></audio>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="empty">குரல் பதிவு இல்லை.</p>
+        {% endif %}
+    </div>
+
+    {% if rec.notes %}
+    <div class="card">
+        <div class="section-title">📝 குறிப்புகள்</div>
+        {% for note in rec.notes %}
+        <div class="delivery">{{ note.text }} <span style="color:#6e7681;">· {{ note.added }}</span></div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="section-title">📤 அனுப்பிய விவரம்</div>
+        {% for item in rec.deliveries %}
+        <div class="delivery">
+            {% if item.ok %}<span class="ok">✓</span>{% else %}<span class="fail">✕</span>{% endif %}
+            {{ item.channel }} · {{ item.target }} — {{ item.detail }}
+        </div>
+        {% else %}
+        <p class="empty">இன்னும் எந்த சேனலும் அனுப்பப்படவில்லை.</p>
+        {% endfor %}
+    </div>
+
+    <p class="foot">LastGasp AI Ultra Shield · Evidence ID {{ rec.token }}</p>
+</div>
+</body>
+</html>
