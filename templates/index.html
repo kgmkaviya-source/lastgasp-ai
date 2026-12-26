@@ -9,7 +9,7 @@
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background: radial-gradient(circle at top, #1b2230, #080a0f); color: #f0f6fc; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 14px; }
-        .card { background: rgba(22, 27, 34, 0.97); border: 1px solid #30363d; border-radius: 22px; padding: 22px; width: 100%; max-width: 410px; box-shadow: 0 15px 35px rgba(0,0,0,0.7); }
+        .card { background: rgba(22, 27, 34, 0.97); border: 1px solid #30363d; border-radius: 22px; padding: 22px; width: 100%; max-width: 430px; box-shadow: 0 15px 35px rgba(0,0,0,0.7); }
         .brand { text-align: center; margin-bottom: 16px; }
         .logo { width: 66px; height: 66px; margin: 0 auto; border-radius: 50%; background: linear-gradient(135deg, #ff4b4b, #ff9100); display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 0 22px rgba(255, 75, 75, 0.5); }
         h2 { margin: 8px 0 3px; font-size: 21px; }
@@ -19,8 +19,10 @@
         .btn-blue { background: linear-gradient(90deg, #1f6feb, #388bfd); }
         .btn-warn { background: linear-gradient(90deg, #d29922, #e3b341); color: #000; }
         .btn-red { background: linear-gradient(90deg, #da3633, #f85149); }
-        .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #21262d; font-size: 13.5px; }
-        .pill { padding: 3px 10px; border-radius: 12px; font-size: 11.5px; font-weight: bold; background: #238636; }
+        .btn-ghost { background: #161b22; border: 1px solid #30363d; }
+        .btn:disabled { opacity: 0.6; cursor: default; }
+        .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #21262d; font-size: 13.5px; gap: 8px; }
+        .pill { padding: 3px 10px; border-radius: 12px; font-size: 11.5px; font-weight: bold; background: #238636; white-space: nowrap; }
         .warn { background: #d29922; color: #000; }
         .danger { background: #da3633; }
         .tasks { background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 10px; margin-top: 12px; }
@@ -29,6 +31,21 @@
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
         #status-bar { margin-top: 12px; padding: 12px; border-radius: 10px; background: #0d1117; border: 1px solid #30363d; font-size: 13px; color: #58a6ff; text-align: center; }
         #med-card { margin-top: 10px; padding: 8px; border-radius: 8px; background: rgba(218, 54, 51, 0.15); border: 1px solid #da3633; font-size: 11.5px; color: #ffa198; text-align: center; }
+        .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: #8b949e; margin: 16px 0 6px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chip { font-size: 11.5px; padding: 5px 9px; border-radius: 20px; border: 1px solid #30363d; background: #0d1117; color: #8b949e; }
+        .chip.ok { border-color: #238636; color: #3fb950; }
+        .chip.off { border-color: #6e2f2f; color: #ffa198; }
+        .evidence { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(31, 111, 235, 0.1); border: 1px solid #1f6feb; display: none; }
+        .evidence a { color: #79c0ff; font-size: 12.5px; word-break: break-all; display: block; margin: 4px 0 8px; }
+        .delivery { font-size: 11.5px; margin: 4px 0; color: #c9d1d9; }
+        .delivery .ok { color: #3fb950; font-weight: bold; }
+        .delivery .fail { color: #ff7b72; font-weight: bold; }
+        .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+        .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid #30363d; }
+        .ai-reply { margin-top: 10px; padding: 10px; border-radius: 10px; background: #0d1117; border: 1px solid #30363d; font-size: 12.5px; color: #c9d1d9; line-height: 1.5; display: none; }
+        .hint { font-size: 11px; color: #8b949e; margin: 4px 0 0; }
+        .msg { white-space: pre-wrap; font-size: 11.5px; line-height: 1.5; color: #c9d1d9; background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; margin: 10px 0 0; font-family: inherit; }
     </style>
 </head>
 <body>
@@ -38,17 +55,18 @@
         <div class="logo">🛡️</div>
         <h2>LastGasp AI</h2>
         <p class="sub">Ultra Pro Max Autonomous Safety Shield</p>
-        <button type="button" id="install-btn" class="btn btn-blue" style="display:none; padding:8px; font-size:13px;" onclick="installApp()">📲 Install App on Home Screen</button>
+        <button type="button" id="install-btn" class="btn btn-blue" style="display:none; padding:8px; font-size:13px;">📲 Install App on Home Screen</button>
     </div>
 
     <div id="login-view">
         <input type="email" id="email-box" placeholder="உங்கள் Gmail (எ.கா: kgmkaviya@gmail.com)">
         <input type="text" id="blood-box" placeholder="இரத்த வகை / Blood Group (எ.கா: B+ve)">
+        <input type="tel" id="guardian-box" placeholder="பெற்றோர் எண் (எ.கா: +919876543210)">
         <button type="button" class="btn btn-blue" onclick="sendOtp()">Send Verification OTP</button>
 
         <div id="otp-area" style="display:none; margin-top:8px;">
-            <input type="text" id="otp-box" placeholder="கீழே தெரியும் 6 இலக்க OTP கோடை டைப் செய்யவும்">
-            <button type="button" class="btn" onclick="startApp()">Verify &amp; Enable Full Protection</button>
+            <input type="text" id="otp-box" placeholder="OTP கோடை டைப் செய்யவும்" inputmode="numeric">
+            <button type="button" class="btn" onclick="verifyOtp()">Verify &amp; Enable Full Protection</button>
         </div>
     </div>
 
@@ -57,17 +75,45 @@
         <div class="row"><span>🔋 பேட்டரி:</span><span id="lbl-bat" class="pill">Checking...</span></div>
         <div class="row"><span>📶 டவர் / சிக்னல்:</span><span id="lbl-net" class="pill">Strong Signal</span></div>
         <div class="row"><span>📍 நேரலை GPS:</span><span id="lbl-gps" style="font-size:11.5px;">Active</span></div>
-        <div class="row"><span>🛡️ Anti-Snatch &amp; Shake:</span><span class="pill">Armed (High/Low Bat)</span></div>
+        <div class="row"><span>👨‍👩‍👧 பெற்றோர் எண்:</span><span id="lbl-guardian" style="font-size:11.5px;">-</span></div>
+
+        <div class="section-title">Alert சேனல்கள்</div>
+        <div class="chips" id="channel-chips">
+            <span class="chip" id="chip-telegram">Telegram: பரிசோதிக்கிறது…</span>
+            <span class="chip" id="chip-sms">SMS: பரிசோதிக்கிறது…</span>
+            <span class="chip" id="chip-voice">Voice call: பரிசோதிக்கிறது…</span>
+        </div>
 
         <div class="tasks">
-            <div class="t-line t-done" id="t-1">✅ Task 1: Auto Call, GPS &amp; Multi-Photo Ready</div>
-            <div class="t-line" id="t-2">⏳ Task 2: AI Caller Analysis + 15m Nearby + Police</div>
-            <div class="t-line" id="t-3">⏳ Task 3: Verified Evidence via Telegram &amp; SMS</div>
+            <div class="t-line t-done" id="t-1">✅ Task 1: GPS + Photo + Voice Evidence capture ready</div>
+            <div class="t-line" id="t-2">⏳ Task 2: AI call + 15m nearby + Police escalation</div>
+            <div class="t-line" id="t-3">⏳ Task 3: Evidence link via Telegram &amp; SMS</div>
         </div>
 
         <div class="grid-2">
             <button type="button" class="btn btn-warn" onclick="triggerPoliceSiren()">📢 Police Siren</button>
             <button type="button" class="btn btn-red" onclick="triggerFullEmergency('Snatch / Sudden Switch-Off Attempt')">🚨 Snatch / SOS</button>
+        </div>
+
+        <div class="section-title">Simulate Incoming Parent Call</div>
+        <div class="grid-2">
+            <button type="button" class="btn btn-ghost" onclick="simulateCall('1')">1 · AI பதில்</button>
+            <button type="button" class="btn btn-ghost" onclick="simulateCall('2')">2 · Police escalate</button>
+        </div>
+        <button type="button" class="btn btn-ghost" onclick="simulateCall('3')">3 · Evidence link மீண்டும் அனுப்பு</button>
+        <div class="ai-reply" id="ai-reply"></div>
+
+        <div class="evidence" id="evidence-card">
+            <div style="font-size:12.5px; font-weight:bold; color:#79c0ff;">🔗 Evidence link</div>
+            <a id="ev-link" href="#" target="_blank" rel="noopener">-</a>
+            <div class="grid-2">
+                <button type="button" class="btn btn-blue" onclick="copyEvidenceLink()">📋 Copy link</button>
+                <button type="button" class="btn btn-ghost" id="rec-btn" onclick="recordVoiceNote()">🎙️ Voice note</button>
+            </div>
+            <div id="ev-deliveries"></div>
+            <div class="hint">SMS / Telegram-ல் போகும் செய்தி:</div>
+            <pre class="msg" id="ev-message"></pre>
+            <div class="gallery" id="ev-gallery"></div>
         </div>
 
         <div id="med-card">🏥 Emergency Medical ID: <strong id="lbl-blood">B+ve</strong> | Guardian Protected</div>
@@ -80,34 +126,58 @@
 <canvas id="snap-canvas" style="display:none;"></canvas>
 
 <script>
-var generatedOtp = "";
 var userName = "Kaviyashri";
 var bloodGroup = "B+ve";
-var lat = "11.4102";
-var lon = "76.6950";
-var startLat = null;
-var startLon = null;
+var guardians = [];
+var lat = null, lon = null, accuracy = null;
+var startLat = null, startLon = null;
 var batPct = "85%";
 var netState = "Strong Signal";
 var alertFired = false;
 var deferredPrompt = null;
+var evidenceToken = null;
+var mediaStream = null;
+var channelStatus = {};
 
-function buildMapLink() {
-    var base = ["https:/", "https://google.com", "maps?q=" + lat + "," + lon].join("/");
-    return base;
+function setStatus(html) {
+    document.getElementById("status-bar").innerHTML = html;
 }
 
-window.addEventListener("beforeinstallprompt", function(e) {
+function buildMapLink() {
+    if (lat === null || lon === null) return "";
+    return "https://www.google.com/maps?q=" + lat + "," + lon;
+}
+
+function maskNumber(value) {
+    var digits = String(value || "").replace(/\D/g, "");
+    return digits.length >= 4 ? "•••" + digits.slice(-4) : value;
+}
+
+window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferredPrompt = e;
     document.getElementById("install-btn").style.display = "block";
 });
 
-function installApp() {
-    if (deferredPrompt) {
-        deferredPrompt.prompt();
-    }
+document.getElementById("install-btn").addEventListener("click", function () {
+    if (deferredPrompt) deferredPrompt.prompt();
+});
+
+function loadStatus() {
+    fetch("/api/status").then(function (r) { return r.json(); }).then(function (data) {
+        channelStatus = data;
+        ["telegram", "sms", "voice"].forEach(function (key) {
+            var chip = document.getElementById("chip-" + key);
+            var label = { telegram: "Telegram", sms: "SMS", voice: "Voice call" }[key];
+            chip.textContent = label + ": " + (data[key] ? "இணைக்கப்பட்டது" : "இணைக்கப்படவில்லை");
+            chip.className = "chip " + (data[key] ? "ok" : "off");
+        });
+        if (data.guardian_default && !document.getElementById("guardian-box").value) {
+            document.getElementById("guardian-box").value = data.guardian_default;
+        }
+    }).catch(function () {});
 }
+loadStatus();
 
 function sendOtp() {
     var email = document.getElementById("email-box").value.trim();
@@ -119,54 +189,77 @@ function sendOtp() {
     var raw = parts[0].replace(/[0-9._]/g, " ");
     userName = raw.charAt(0).toUpperCase() + raw.slice(1);
     bloodGroup = document.getElementById("blood-box").value.trim() || "B+ve";
-    generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+    guardians = document.getElementById("guardian-box").value.split(/[,;\s]+/).filter(Boolean);
 
-    document.getElementById("otp-area").style.display = "block";
-    var bar = document.getElementById("status-bar");
-    bar.style.borderColor = "#3fb950";
-    bar.innerHTML = "📩 உங்கள் OTP கோட்: <b style='font-size:20px; color:#3fb950; letter-spacing:2px;'>" + generatedOtp + "</b><br><span style='font-size:11px; color:#8b949e;'>இந்த எண்ணை மேலே உள்ள பெட்டியில் டைப் செய்யவும்</span>";
+    fetch("/api/otp/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+        if (!data.ok) {
+            setStatus("⚠️ " + (data.error || "OTP அனுப்ப முடியவில்லை"));
+            return;
+        }
+        document.getElementById("otp-area").style.display = "block";
+        if (data.demo) {
+            setStatus("📩 <b style='color:#d29922;'>Demo mode</b> — SMS / Telegram இணைக்கப்படவில்லை, அதனால் OTP இங்கேயே: <b style='font-size:19px;color:#3fb950;letter-spacing:2px;'>" + data.code + "</b>");
+        } else {
+            setStatus("📩 " + data.hint);
+        }
+    }).catch(function () {
+        setStatus("⚠️ சர்வர் இணைப்பு தோல்வி");
+    });
+}
+
+function verifyOtp() {
+    var email = document.getElementById("email-box").value.trim();
+    fetch("/api/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, code: document.getElementById("otp-box").value.trim() })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+        if (!data.ok) {
+            alert(data.error || "தவறான OTP");
+            return;
+        }
+        startApp();
+    });
 }
 
 async function startApp() {
-    var entered = document.getElementById("otp-box").value.trim();
-    if (!generatedOtp || entered !== generatedOtp) {
-        alert("தவறான OTP கோட்! கீழே பச்சை நிறத்தில் உள்ள 6 இலக்க எண்ணை டைப் செய்யவும்.");
-        return;
-    }
-
-    document.getElementById("status-bar").innerText = "அனுமதிகள் (GPS, Camera, Mic) பெறப்படுகின்றன...";
-
+    setStatus("அனுமதிகள் (GPS, Camera, Mic) பெறப்படுகின்றன...");
     if ("Notification" in window) {
         try { Notification.requestPermission(); } catch (e) {}
     }
-
     try {
-        var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: true });
-        document.getElementById("cam-feed").srcObject = stream;
-    } catch (e) {}
-
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: true });
+        document.getElementById("cam-feed").srcObject = mediaStream;
+    } catch (e) {
+        setStatus("Camera / Mic அனுமதி இல்லை — GPS + link மட்டும் அனுப்பப்படும்.");
+    }
     if ("geolocation" in navigator) {
-        navigator.geolocation.watchPosition(function(pos) {
+        navigator.geolocation.watchPosition(function (pos) {
             lat = pos.coords.latitude.toFixed(5);
             lon = pos.coords.longitude.toFixed(5);
+            accuracy = pos.coords.accuracy;
             document.getElementById("lbl-gps").innerText = lat + ", " + lon;
             if (startLat === null) {
                 startLat = pos.coords.latitude;
                 startLon = pos.coords.longitude;
             }
-            var dist = Math.hypot(pos.coords.latitude - startLat, pos.coords.longitude - startLon);
-            if (dist > 0.05 && !alertFired) {
+            if (Math.hypot(pos.coords.latitude - startLat, pos.coords.longitude - startLon) > 0.05 && !alertFired) {
                 triggerFullEmergency("Route Deviation / Safe-Zone Alert");
             }
-        });
+        }, function () {
+            document.getElementById("lbl-gps").innerText = "GPS அனுமதி இல்லை";
+        }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
     }
-
     document.getElementById("login-view").style.display = "none";
     document.getElementById("dash-view").style.display = "block";
     document.getElementById("lbl-user").innerText = userName;
     document.getElementById("lbl-blood").innerText = bloodGroup;
-    document.getElementById("status-bar").innerText = "✅ Ultra Pro Max Shield Active! அனைத்து சென்சார்களும் தயார்.";
-
+    document.getElementById("lbl-guardian").innerText = guardians.length ? maskNumber(guardians[0]) : "வழங்கப்படவில்லை";
+    setStatus("✅ Ultra Pro Max Shield Active! அனைத்து சென்சார்களும் தயார்.");
     initAllSensors();
 }
 
@@ -180,12 +273,10 @@ function triggerPoliceSiren() {
         osc.frequency.linearRampToValueAtTime(1200, ctx.currentTime + 0.5);
         osc.connect(ctx.destination);
         osc.start();
-        setTimeout(function() { osc.stop(); }, 3000);
+        setTimeout(function () { osc.stop(); }, 3000);
     } catch (e) {}
-
     if ("speechSynthesis" in window) {
-        var msg = new SpeechSynthesisUtterance("Police Control Room Alert! Live GPS location and camera evidence have been transmitted.");
-        window.speechSynthesis.speak(msg);
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance("Police control room alert. Live GPS location and evidence have been transmitted."));
     }
 }
 
@@ -196,121 +287,242 @@ function initAllSensors() {
             netState = "No Signal / Offline";
             el.innerText = "No Signal";
             el.className = "pill danger";
-            localStorage.setItem("lastgasp_offline_gps", buildMapLink());
+        } else if (navigator.connection && (navigator.connection.effectiveType === "2g" || navigator.connection.downlink < 0.5)) {
+            netState = "Hill Station / Weak Tower";
+            el.innerText = "Weak Tower";
+            el.className = "pill warn";
         } else {
-Use code with caution.
-var queued = localStorage.getItem("lastgasp_offline_gps");
-if (queued) {
-localStorage.removeItem("lastgasp_offline_gps");
-triggerFullEmergency("Offline Queue Synced - Signal Restored");
+            netState = "Strong Signal";
+            el.innerText = "Strong Signal";
+            el.className = "pill";
+        }
+    }
+    window.addEventListener("online", updateNet);
+    window.addEventListener("offline", updateNet);
+    updateNet();
+
+    if ("getBattery" in navigator) {
+        navigator.getBattery().then(function (b) {
+            function checkBat() {
+                var p = Math.round(b.level * 100);
+                batPct = p + "%";
+                var el = document.getElementById("lbl-bat");
+                el.innerText = batPct;
+                if (p <= 3 && !b.charging) {
+                    el.className = "pill danger";
+                    triggerFullEmergency("Battery Critically Low (3%)");
+                }
+            }
+            checkBat();
+            b.addEventListener("levelchange", checkBat);
+        });
+    }
+
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden" && !alertFired) {
+            captureAndBeacon("Sudden Screen Lock / Snatch Attempt");
+        }
+    });
+    window.addEventListener("beforeunload", function () {
+        if (!alertFired) captureAndBeacon("Sudden Power-Off / Force Close Attempt");
+    });
+
+    var lastShake = 0, shakeCount = 0;
+    window.addEventListener("devicemotion", function (e) {
+        var acc = e.accelerationIncludingGravity;
+        if (!acc) return;
+        var force = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+        if (force > 38 && Date.now() - lastShake > 400) {
+            lastShake = Date.now();
+            shakeCount++;
+            if (shakeCount >= 3) triggerFullEmergency("Pocket Shake-to-SOS Triggered");
+        }
+    });
 }
-if (navigator.connection && (navigator.connection.effectiveType === "2g" || navigator.connection.downlink < 0.5)) {
-netState = "Hill Station / Weak Tower";
-el.innerText = "Weak Tower";
-el.className = "pill warn";
-triggerFullEmergency("Hill Station / Weak Network Signal");
-} else {
-netState = "Strong Signal";
-el.innerText = "Strong Signal";
-el.className = "pill";
-}
-}
-}
-window.addEventListener("online", updateNet);
-window.addEventListener("offline", updateNet);
-updateNet();
-if ("getBattery" in navigator) {
-navigator.getBattery().then(function(b) {
-function checkBat() {
-var p = Math.round(b.level * 100);
-batPct = p + "%";
-var el = document.getElementById("lbl-bat");
-el.innerText = batPct;
-if (p <= 3 && !b.charging) {
-el.className = "pill danger";
-if ("Notification" in window && Notification.permission === "granted") {
-new Notification("⚠️ LastGasp AI: Battery 3%", { body: "Location & Emergency Shield Enabled!" });
-}
-triggerFullEmergency("Battery Critically Low (3%) - Shutting Down");
-}
-}
-checkBat();
-b.addEventListener("levelchange", checkBat);
-});
-}
-document.addEventListener("visibilitychange", function() {
-if (document.visibilityState === "hidden" && !alertFired) {
-captureAndBeacon("Sudden Screen Lock / Snatch Attempt");
-}
-});
-window.addEventListener("beforeunload", function() {
-if (!alertFired) {
-captureAndBeacon("Sudden Power-Off / Force Close Attempt");
-}
-});
-var lastShake = 0;
-var shakeCount = 0;
-window.addEventListener("devicemotion", function(e) {
-var acc = e.accelerationIncludingGravity;
-if (!acc) return;
-var force = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
-if (force > 38 && Date.now() - lastShake > 400) {
-lastShake = Date.now();
-shakeCount++;
-if (shakeCount >= 3) {
-triggerFullEmergency("Pocket Shake-to-SOS Triggered");
-}
-}
-});
-}
+
 function captureMultiSnaps() {
-var snaps = [];
-try {
-var v = document.getElementById("cam-feed");
-var c = document.getElementById("snap-canvas");
-c.width = v.videoWidth || 320;
-c.height = v.videoHeight || 240;
-var ctx = c.getContext("2d");
-for (var i = 0; i < 3; i++) {
-ctx.drawImage(v, 0, 0);
-snaps.push(c.toDataURL("image/jpeg", 0.5));
+    var snaps = [];
+    var v = document.getElementById("cam-feed");
+    if (!v || !v.videoWidth) return snaps;
+    var c = document.getElementById("snap-canvas");
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+    var ctx = c.getContext("2d");
+    for (var i = 0; i < 3; i++) {
+        ctx.drawImage(v, 0, 0);
+        snaps.push(c.toDataURL("image/jpeg", 0.5));
+    }
+    return snaps;
 }
-} catch (e) {}
-return snaps;
+
+function payloadFor(reason) {
+    return {
+        user_name: userName,
+        blood_group: bloodGroup,
+        status: reason,
+        battery_level: batPct,
+        network_info: netState,
+        latitude: lat,
+        longitude: lon,
+        accuracy: accuracy,
+        map_link: buildMapLink(),
+        guardians: guardians,
+        snapshots: captureMultiSnaps()
+    };
 }
+
 function captureAndBeacon(reason) {
-var snaps = captureMultiSnaps();
-var payload = JSON.stringify({
-user_name: userName,
-status: reason,
-battery_level: batPct,
-network_info: netState,
-map_link: buildMapLink(),
-snapshots: snaps
-});
-navigator.sendBeacon("/trigger-emergency", payload);
+    try {
+        var blob = new Blob([JSON.stringify(payloadFor(reason))], { type: "application/json" });
+        navigator.sendBeacon("/api/emergency", blob);
+    } catch (e) {}
 }
+
+function renderDeliveries(deliveries) {
+    var box = document.getElementById("ev-deliveries");
+    box.innerHTML = "";
+    (deliveries || []).forEach(function (item) {
+        var line = document.createElement("div");
+        line.className = "delivery";
+        line.innerHTML = (item.ok ? '<span class="ok">✓</span> ' : '<span class="fail">✕</span> ') +
+            item.channel + " · " + item.target + " — " + item.detail;
+        box.appendChild(line);
+    });
+    if (!deliveries || !deliveries.length) {
+        box.innerHTML = '<div class="delivery"><span class="fail">✕</span> எந்த சேனலும் இணைக்கப்படவில்லை</div>';
+    }
+}
+
+function renderEvidence(data) {
+    evidenceToken = data.token;
+    var card = document.getElementById("evidence-card");
+    card.style.display = "block";
+    var link = document.getElementById("ev-link");
+    link.href = data.evidence_url;
+    link.textContent = data.evidence_url;
+    renderDeliveries(data.deliveries);
+    document.getElementById("ev-message").textContent = data.message || "";
+    var gallery = document.getElementById("ev-gallery");
+    gallery.innerHTML = "";
+    if (mediaStream) {
+        captureMultiSnaps().forEach(function (src) {
+            var img = document.createElement("img");
+            img.src = src;
+            gallery.appendChild(img);
+        });
+    }
+}
+
+function copyEvidenceLink() {
+    if (!evidenceToken) return;
+    var url = document.getElementById("ev-link").textContent;
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(function () {
+            setStatus("📋 Evidence link copy ஆனது — யாருக்கும் அனுப்பலாம்.");
+        });
+    } else {
+        window.prompt("Copy this link", url);
+    }
+}
+
 async function triggerFullEmergency(reason) {
-if (alertFired) return;
-alertFired = true;
-document.getElementById("t-2").className = "t-line t-done";
-document.getElementById("t-2").innerText = "✅ Task 2: AI Calling, 15m Nearby & Police Escalation Active";
-var snaps = captureMultiSnaps();
-try {
-await fetch("/trigger-emergency", {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({
-user_name: userName,
-status: reason,
-battery_level: batPct,
-network_info: netState,
-map_link: buildMapLink(),
-snapshots: snaps
-})
-});
-} catch (e) {}
-document.getElementById("t-3").className = "t-line t-done";
-document.getElementById("t-3").innerText = "✅ Task 3: Multi-Photos, Location, Telegram & SMS Sent!";
-document.getElementById("status-bar").innerHTML = "🚨 " + reason + " - அனைத்து டாஸ்க்குகளும் வெற்றிகரமாக இயங்கின!";
+    if (alertFired) return;
+    alertFired = true;
+    setStatus("🚨 " + reason + " — evidence சேகரிக்கப்படுகிறது…");
+    var res = await fetch("/api/emergency", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payloadFor(reason))
+    });
+    var data = await res.json();
+    renderEvidence(data);
+    document.getElementById("t-2").className = "t-line t-done";
+    document.getElementById("t-2").innerText = "✅ Task 2: AI call, 15m nearby & Police escalation ready";
+    document.getElementById("t-3").className = "t-line t-done";
+    document.getElementById("t-3").innerText = "✅ Task 3: Evidence link (" + data.photos + " photos) dispatch attempted";
+    setStatus("🚨 Alert பதிவானது. Evidence link: <a href='" + data.evidence_url + "' target='_blank' style='color:#79c0ff;'>இங்கே திறக்கவும்</a>");
+    recordVoiceNote(true);
 }
+
+function pickAudioMime() {
+    var options = ["audio/webm", "audio/mp4", "audio/ogg"];
+    for (var i = 0; i < options.length; i++) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(options[i])) return options[i];
+    }
+    return "";
+}
+
+function recordVoiceNote(auto) {
+    if (!evidenceToken) {
+        setStatus("முதலில் SOS அனுப்பவும் — அப்போது voice note அதே evidence link-ல் சேரும்.");
+        return;
+    }
+    if (!window.MediaRecorder || !navigator.mediaDevices) {
+        setStatus("இந்த browser-ல் audio record ஆதரவு இல்லை.");
+        return;
+    }
+    var btn = document.getElementById("rec-btn");
+    btn.disabled = true;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var mime = pickAudioMime();
+        var recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+        var chunks = [];
+        recorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+        recorder.onstop = function () {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            btn.disabled = false;
+            var blob = new Blob(chunks, { type: mime || "audio/webm" });
+            var reader = new FileReader();
+            reader.onloadend = function () {
+                fetch("/api/evidence/" + evidenceToken + "/media", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ audio: reader.result })
+                }).then(function (r) { return r.json(); }).then(function (data) {
+                    if (data.ok) {
+                        setStatus("🎙️ Voice note evidence link-ல் சேர்க்கப்பட்டது (" + data.audio + " audio).");
+                    }
+                });
+            };
+            reader.readAsDataURL(blob);
+        };
+        recorder.start();
+        setStatus(auto ? "🎙️ 5 வினாடி voice evidence பதிவு செய்யப்படுகிறது…" : "🎙️ Voice note பதிவு செய்யப்படுகிறது (5 வினாடி)…");
+        setTimeout(function () { recorder.stop(); }, 5000);
+    }).catch(function () {
+        btn.disabled = false;
+        setStatus("Mic அனுமதி இல்லை — voice note சேர்க்க முடியவில்லை.");
+    });
+}
+
+function simulateCall(step) {
+    var box = document.getElementById("ai-reply");
+    box.style.display = "block";
+    box.textContent = "செயல்படுத்தப்படுகிறது…";
+    fetch("/api/simulate-call", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ step: step, token: evidenceToken })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+        if (step === "1" && data.ok) {
+            box.textContent = "🗣️ AI: " + data.reply;
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance(data.reply));
+            }
+            return;
+        }
+        if (!data.ok) {
+            box.innerHTML = '<span class="fail">✕</span> ' + (data.error || "தோல்வி");
+            return;
+        }
+        var lines = (data.results || []).map(function (item) {
+            return (item.ok ? "✓ " : "✕ ") + item.channel + " — " + item.detail;
+        });
+        box.innerHTML = (step === "2" ? "🚔 Police escalation: " : "🔗 Evidence dispatch: ") + "<br>" + lines.join("<br>");
+    }).catch(function () {
+        box.textContent = "சர்வர் இணைப்பு தோல்வி";
+    });
+}
+</script>
+</body>
+</html>
