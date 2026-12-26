@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LastGasp AI Ultra Pro Max</title>
+    <title>LastGasp AI — Safety Shield</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#ff4b4b">
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background: radial-gradient(circle at top, #1b2230, #080a0f); color: #f0f6fc; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 14px; }
         .card { background: rgba(22, 27, 34, 0.97); border: 1px solid #30363d; border-radius: 22px; padding: 22px; width: 100%; max-width: 430px; box-shadow: 0 15px 35px rgba(0,0,0,0.7); }
-        .brand { text-align: center; margin-bottom: 16px; }
-        .logo { width: 66px; height: 66px; margin: 0 auto; border-radius: 50%; background: linear-gradient(135deg, #ff4b4b, #ff9100); display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 0 22px rgba(255, 75, 75, 0.5); }
-        h2 { margin: 8px 0 3px; font-size: 21px; }
+        .brand { text-align: center; margin-bottom: 18px; }
+        .logo { width: 74px; height: 74px; margin: 0 auto; border-radius: 50%; background: linear-gradient(135deg, #ff4b4b, #ff9100); display: flex; align-items: center; justify-content: center; font-size: 36px; box-shadow: 0 0 26px rgba(255, 75, 75, 0.5); }
+        h2 { margin: 10px 0 3px; font-size: 22px; }
         .sub { margin: 0; font-size: 12.5px; color: #8b949e; }
         input { width: 100%; padding: 12px; margin: 7px 0; border-radius: 10px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 14px; }
         .btn { width: 100%; padding: 12px; margin-top: 8px; border: none; border-radius: 10px; font-weight: bold; font-size: 14.5px; color: #fff; cursor: pointer; background: linear-gradient(90deg, #238636, #2ea043); }
@@ -25,25 +25,16 @@
         .pill { padding: 3px 10px; border-radius: 12px; font-size: 11.5px; font-weight: bold; background: #238636; white-space: nowrap; }
         .warn { background: #d29922; color: #000; }
         .danger { background: #da3633; }
-        .tasks { background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 10px; margin-top: 12px; }
-        .t-line { font-size: 12.5px; margin: 6px 0; color: #8b949e; }
-        .t-done { color: #3fb950; font-weight: bold; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-        #status-bar { margin-top: 12px; padding: 12px; border-radius: 10px; background: #0d1117; border: 1px solid #30363d; font-size: 13px; color: #58a6ff; text-align: center; }
-        #med-card { margin-top: 10px; padding: 8px; border-radius: 8px; background: rgba(218, 54, 51, 0.15); border: 1px solid #da3633; font-size: 11.5px; color: #ffa198; text-align: center; }
-        .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: #8b949e; margin: 16px 0 6px; }
-        .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        .chip { font-size: 11.5px; padding: 5px 9px; border-radius: 20px; border: 1px solid #30363d; background: #0d1117; color: #8b949e; }
-        .chip.ok { border-color: #238636; color: #3fb950; }
-        .chip.off { border-color: #6e2f2f; color: #ffa198; }
-        .evidence { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(31, 111, 235, 0.1); border: 1px solid #1f6feb; display: none; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+        .sos { padding: 20px 12px; font-size: 16px; }
+        #status-bar { margin-top: 14px; padding: 12px; border-radius: 10px; background: #0d1117; border: 1px solid #30363d; font-size: 13px; color: #58a6ff; text-align: center; }
+        .evidence { margin-top: 14px; padding: 12px; border-radius: 12px; background: rgba(31, 111, 235, 0.1); border: 1px solid #1f6feb; display: none; }
         .evidence a { color: #79c0ff; font-size: 12.5px; word-break: break-all; display: block; margin: 4px 0 8px; }
         .delivery { font-size: 11.5px; margin: 4px 0; color: #c9d1d9; }
         .delivery .ok { color: #3fb950; font-weight: bold; }
         .delivery .fail { color: #ff7b72; font-weight: bold; }
         .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
         .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid #30363d; }
-        .ai-reply { margin-top: 10px; padding: 10px; border-radius: 10px; background: #0d1117; border: 1px solid #30363d; font-size: 12.5px; color: #c9d1d9; line-height: 1.5; display: none; }
         .hint { font-size: 11px; color: #8b949e; margin: 4px 0 0; }
         .msg { white-space: pre-wrap; font-size: 11.5px; line-height: 1.5; color: #c9d1d9; background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; margin: 10px 0 0; font-family: inherit; }
     </style>
@@ -54,8 +45,7 @@
     <div class="brand">
         <div class="logo">🛡️</div>
         <h2>LastGasp AI</h2>
-        <p class="sub">Ultra Pro Max Autonomous Safety Shield</p>
-        <button type="button" id="install-btn" class="btn btn-blue" style="display:none; padding:8px; font-size:13px;">📲 Install App on Home Screen</button>
+        <p class="sub">Safety Shield</p>
     </div>
 
     <div id="login-view">
@@ -65,42 +55,20 @@
 
         <div id="otp-area" style="display:none; margin-top:8px;">
             <input type="text" id="otp-box" placeholder="OTP கோடை டைப் செய்யவும்" inputmode="numeric">
-            <button type="button" class="btn" onclick="verifyOtp()">Verify &amp; Enable Full Protection</button>
+            <button type="button" class="btn" onclick="verifyOtp()">Verify &amp; Enable Shield</button>
         </div>
     </div>
 
     <div id="dash-view" style="display:none;">
         <div class="row"><span>👤 பயனர்:</span><strong id="lbl-user">-</strong></div>
         <div class="row"><span>🔋 பேட்டரி:</span><span id="lbl-bat" class="pill">Checking...</span></div>
-        <div class="row"><span>📶 டவர் / சிக்னல்:</span><span id="lbl-net" class="pill">Strong Signal</span></div>
+        <div class="row"><span>📶 சிக்னல்:</span><span id="lbl-net" class="pill">Strong Signal</span></div>
         <div class="row"><span>📍 நேரலை GPS:</span><span id="lbl-gps" style="font-size:11.5px;">Active</span></div>
-        <div class="row"><span>👨‍👩‍👧 பெற்றோர் எண்:</span><span id="lbl-guardian" style="font-size:11.5px;">-</span></div>
-
-        <div class="section-title">Alert சேனல்கள்</div>
-        <div class="chips" id="channel-chips">
-            <span class="chip" id="chip-telegram">Telegram: பரிசோதிக்கிறது…</span>
-            <span class="chip" id="chip-sms">SMS: பரிசோதிக்கிறது…</span>
-            <span class="chip" id="chip-voice">Voice call: பரிசோதிக்கிறது…</span>
-        </div>
-
-        <div class="tasks">
-            <div class="t-line t-done" id="t-1">✅ Task 1: GPS + Photo + Voice Evidence capture ready</div>
-            <div class="t-line" id="t-2">⏳ Task 2: AI call + 15m nearby + Police escalation</div>
-            <div class="t-line" id="t-3">⏳ Task 3: Evidence link via Telegram &amp; SMS</div>
-        </div>
 
         <div class="grid-2">
-            <button type="button" class="btn btn-warn" onclick="triggerPoliceSiren()">📢 Police Siren</button>
-            <button type="button" class="btn btn-red" onclick="triggerFullEmergency('Snatch / Sudden Switch-Off Attempt')">🚨 Snatch / SOS</button>
+            <button type="button" class="btn btn-warn sos" onclick="triggerPoliceSiren()">📢 Siren</button>
+            <button type="button" class="btn btn-red sos" onclick="triggerFullEmergency('Snatch / Sudden Switch-Off Attempt')">🚨 SOS</button>
         </div>
-
-        <div class="section-title">Simulate Incoming Parent Call</div>
-        <div class="grid-2">
-            <button type="button" class="btn btn-ghost" onclick="simulateCall('1')">1 · AI பதில்</button>
-            <button type="button" class="btn btn-ghost" onclick="simulateCall('2')">2 · Police escalate</button>
-        </div>
-        <button type="button" class="btn btn-ghost" onclick="simulateCall('3')">3 · Evidence link மீண்டும் அனுப்பு</button>
-        <div class="ai-reply" id="ai-reply"></div>
 
         <div class="evidence" id="evidence-card">
             <div style="font-size:12.5px; font-weight:bold; color:#79c0ff;">🔗 Evidence link</div>
@@ -114,8 +82,6 @@
             <pre class="msg" id="ev-message"></pre>
             <div class="gallery" id="ev-gallery"></div>
         </div>
-
-        <div id="med-card">🛡️ Guardian Protected · Emergency Shield Active</div>
     </div>
 
     <div id="status-bar">தொடங்குவதற்கு உங்கள் Gmail முகவரியை உள்ளிடவும்.</div>
@@ -132,10 +98,8 @@ var startLat = null, startLon = null;
 var batPct = "85%";
 var netState = "Strong Signal";
 var alertFired = false;
-var deferredPrompt = null;
 var evidenceToken = null;
 var mediaStream = null;
-var channelStatus = {};
 
 function setStatus(html) {
     document.getElementById("status-bar").innerHTML = html;
@@ -151,31 +115,11 @@ function maskNumber(value) {
     return digits.length >= 4 ? "•••" + digits.slice(-4) : value;
 }
 
-window.addEventListener("beforeinstallprompt", function (e) {
-    e.preventDefault();
-    deferredPrompt = e;
-    document.getElementById("install-btn").style.display = "block";
-});
-
-document.getElementById("install-btn").addEventListener("click", function () {
-    if (deferredPrompt) deferredPrompt.prompt();
-});
-
-function loadStatus() {
-    fetch("/api/status").then(function (r) { return r.json(); }).then(function (data) {
-        channelStatus = data;
-        ["telegram", "sms", "voice"].forEach(function (key) {
-            var chip = document.getElementById("chip-" + key);
-            var label = { telegram: "Telegram", sms: "SMS", voice: "Voice call" }[key];
-            chip.textContent = label + ": " + (data[key] ? "இணைக்கப்பட்டது" : "இணைக்கப்படவில்லை");
-            chip.className = "chip " + (data[key] ? "ok" : "off");
-        });
-        if (data.guardian_default && !document.getElementById("guardian-box").value) {
-            document.getElementById("guardian-box").value = data.guardian_default;
-        }
-    }).catch(function () {});
-}
-loadStatus();
+fetch("/api/status").then(function (r) { return r.json(); }).then(function (data) {
+    if (data.guardian_default && !document.getElementById("guardian-box").value) {
+        document.getElementById("guardian-box").value = data.guardian_default;
+    }
+}).catch(function () {});
 
 function sendOtp() {
     var email = document.getElementById("email-box").value.trim();
@@ -254,8 +198,7 @@ async function startApp() {
     document.getElementById("login-view").style.display = "none";
     document.getElementById("dash-view").style.display = "block";
     document.getElementById("lbl-user").innerText = userName;
-    document.getElementById("lbl-guardian").innerText = guardians.length ? maskNumber(guardians[0]) : "வழங்கப்படவில்லை";
-    setStatus("✅ Ultra Pro Max Shield Active! அனைத்து சென்சார்களும் தயார்.");
+    setStatus("✅ Safety Shield Active! அனைத்து சென்சார்களும் தயார்.");
     initAllSensors();
 }
 
@@ -431,10 +374,6 @@ async function triggerFullEmergency(reason) {
     });
     var data = await res.json();
     renderEvidence(data);
-    document.getElementById("t-2").className = "t-line t-done";
-    document.getElementById("t-2").innerText = "✅ Task 2: AI call, 15m nearby & Police escalation ready";
-    document.getElementById("t-3").className = "t-line t-done";
-    document.getElementById("t-3").innerText = "✅ Task 3: Evidence link (" + data.photos + " photos) dispatch attempted";
     setStatus("🚨 Alert பதிவானது. Evidence link: <a href='" + data.evidence_url + "' target='_blank' style='color:#79c0ff;'>இங்கே திறக்கவும்</a>");
     recordVoiceNote(true);
 }
@@ -487,35 +426,6 @@ function recordVoiceNote(auto) {
     }).catch(function () {
         btn.disabled = false;
         setStatus("Mic அனுமதி இல்லை — voice note சேர்க்க முடியவில்லை.");
-    });
-}
-
-function simulateCall(step) {
-    var box = document.getElementById("ai-reply");
-    box.style.display = "block";
-    box.textContent = "செயல்படுத்தப்படுகிறது…";
-    fetch("/api/simulate-call", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ step: step, token: evidenceToken })
-    }).then(function (r) { return r.json(); }).then(function (data) {
-        if (step === "1" && data.ok) {
-            box.textContent = "🗣️ AI: " + data.reply;
-            if ("speechSynthesis" in window) {
-                window.speechSynthesis.speak(new SpeechSynthesisUtterance(data.reply));
-            }
-            return;
-        }
-        if (!data.ok) {
-            box.innerHTML = '<span class="fail">✕</span> ' + (data.error || "தோல்வி");
-            return;
-        }
-        var lines = (data.results || []).map(function (item) {
-            return (item.ok ? "✓ " : "✕ ") + item.channel + " — " + item.detail;
-        });
-        box.innerHTML = (step === "2" ? "🚔 Police escalation: " : "🔗 Evidence dispatch: ") + "<br>" + lines.join("<br>");
-    }).catch(function () {
-        box.textContent = "சர்வர் இணைப்பு தோல்வி";
     });
 }
 </script>
