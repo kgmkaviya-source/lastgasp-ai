@@ -60,7 +60,6 @@
 
     <div id="login-view">
         <input type="email" id="email-box" placeholder="உங்கள் Gmail (எ.கா: kgmkaviya@gmail.com)">
-        <input type="text" id="blood-box" placeholder="இரத்த வகை / Blood Group (எ.கா: B+ve)">
         <input type="tel" id="guardian-box" placeholder="பெற்றோர் எண் (எ.கா: +919876543210)">
         <button type="button" class="btn btn-blue" onclick="sendOtp()">Send Verification OTP</button>
 
@@ -116,7 +115,7 @@
             <div class="gallery" id="ev-gallery"></div>
         </div>
 
-        <div id="med-card">🏥 Emergency Medical ID: <strong id="lbl-blood">B+ve</strong> | Guardian Protected</div>
+        <div id="med-card">🛡️ Guardian Protected · Emergency Shield Active</div>
     </div>
 
     <div id="status-bar">தொடங்குவதற்கு உங்கள் Gmail முகவரியை உள்ளிடவும்.</div>
@@ -127,7 +126,6 @@
 
 <script>
 var userName = "Kaviyashri";
-var bloodGroup = "B+ve";
 var guardians = [];
 var lat = null, lon = null, accuracy = null;
 var startLat = null, startLon = null;
@@ -188,7 +186,6 @@ function sendOtp() {
     var parts = email.split("@");
     var raw = parts[0].replace(/[0-9._]/g, " ");
     userName = raw.charAt(0).toUpperCase() + raw.slice(1);
-    bloodGroup = document.getElementById("blood-box").value.trim() || "B+ve";
     guardians = document.getElementById("guardian-box").value.split(/[,;\s]+/).filter(Boolean);
 
     fetch("/api/otp/request", {
@@ -257,7 +254,6 @@ async function startApp() {
     document.getElementById("login-view").style.display = "none";
     document.getElementById("dash-view").style.display = "block";
     document.getElementById("lbl-user").innerText = userName;
-    document.getElementById("lbl-blood").innerText = bloodGroup;
     document.getElementById("lbl-guardian").innerText = guardians.length ? maskNumber(guardians[0]) : "வழங்கப்படவில்லை";
     setStatus("✅ Ultra Pro Max Shield Active! அனைத்து சென்சார்களும் தயார்.");
     initAllSensors();
@@ -358,7 +354,6 @@ function captureMultiSnaps() {
 function payloadFor(reason) {
     return {
         user_name: userName,
-        blood_group: bloodGroup,
         status: reason,
         battery_level: batPct,
         network_info: netState,

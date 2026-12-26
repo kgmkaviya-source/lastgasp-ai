@@ -200,7 +200,7 @@ def alert_text(rec, link):
     loc = rec["location"]
     lines = [
         "🚨 LASTGASP AI — VERIFIED ALERT",
-        "👤 %s%s" % (rec["user"], " (%s)" % rec["blood"] if rec.get("blood") else ""),
+        "👤 %s" % rec["user"],
         "⚠️ %s" % rec["reason"],
         "🔋 %s | 📶 %s" % (rec["battery"], rec["network"]),
         "📍 %s" % loc["label"],
@@ -445,7 +445,6 @@ def api_emergency():
     rec = {
         "token": token,
         "user": (payload.get("user_name") or "LastGasp user").strip()[:60],
-        "blood": (payload.get("blood_group") or "").strip()[:12],
         "reason": (payload.get("status") or "Emergency SOS").strip()[:120],
         "battery": (payload.get("battery_level") or "Unknown").strip()[:24],
         "network": (payload.get("network_info") or "Unknown").strip()[:40],
